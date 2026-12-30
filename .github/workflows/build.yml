@@ -1,0 +1,32 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [ main, master, principal ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar dependencias do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pip build-essential git ffmpeg libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev libportmidi-dev libswscale-dev libavformat-dev libavcodec-dev zlib1g-dev libgstreamer1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good zip unzip openjdk-17-jdk autoconf libtool pkg-config cmake libffi-dev libssl-dev
+
+      - name: Instalar Buildozer e Cython
+        run: |
+          pip3 install --user --upgrade buildozer cython==0.29.33 virtualenv
+
+      - name: Compilar APK
+        run: |
+          export PATH=$PATH:~/.local/bin
+          yes | buildozer -v android debug
+
+      - name: Salvar APK gerado
+        uses: actions/upload-artifact@v4
+        with:
+          name: MissaoProibida-APK
+          path: bin/*.apk
